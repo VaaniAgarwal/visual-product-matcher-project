@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Product Catalog{% endblock %}
+{% block extra_styles %}
+<style>
+    .product-card img {
+        height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+    .product-card {
+        transition: all 0.2s ease-in-out;
+    }
+    .product-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .no-results {
+        text-align: center;
+        color: #666;
+        margin-top: 30px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<h2 class="text-center mb-4">🛍 Product Catalog</h2>
+<form method="get" action="/" class="row justify-content-center g-2 mb-4">
+    <div class="col-12 col-md-4">
+                <input type="text" name="q" placeholder="Search products..." value="{{ q|default('') }}">
+    </div>
+    <div class="col-6 col-md-3">
+        <select name="category" class="form-select">
+            <option value="all" {% if selected_category == 'all' %}selected{% endif %}>All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary w-100">Clear</a>
+    </div>
+</form>
+
+{% if products %}
+<div class="row g-4">
+    {% for product in products %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <a href ="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none text-dark">
+        <div class="card product-card border-0 shadow-sm ">
+            <img src="{{ url_for('static', filename='images/' + product.image_url.split('/')[-1]) }}" class="card-img-top" alt="{{ product.name }}">
+            <div class="card-body text-center">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text text-muted">{{ product.category }}</p>
+            </div>    
+        </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class = "no-results">No products found. Try adjusting your search or category.</div>
+{% endif %}
+{% endblock %}
